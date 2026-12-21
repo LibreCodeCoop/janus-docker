@@ -90,6 +90,7 @@ jobs:
           tags: janus-ci:verify
           cache-from: type=gha,scope=janus-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=janus-${{ matrix.arch }}
+          no-cache-filters: runtime
       - name: Run Bats runtime tests
         env:
           JANUS_TEST_IMAGE: janus-ci:verify
