@@ -11,6 +11,10 @@ setup() {
   [ "$count" -eq 2 ]
 }
 
+@test "runtime stage upgrades base packages before adding runtime deps" {
+  grep -Fq 'apk upgrade --no-cache;' "$PROJECT_ROOT/Dockerfile"
+}
+
 @test "upstream Janus version and immutable Git commit are declared together" {
   grep -Eq '^ARG JANUS_VERSION=[0-9]+\.[0-9]+\.[0-9]+$' "$PROJECT_ROOT/Dockerfile"
   grep -Eq '^ARG JANUS_COMMIT=[a-f0-9]{40}$' "$PROJECT_ROOT/Dockerfile"
