@@ -5,7 +5,7 @@
 ARG JANUS_VERSION=1.4.3
 ARG JANUS_COMMIT=1f0b75cac1c9ad819ee4c2a905a2c65b00b82cde
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS builder
+FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS builder
 ARG JANUS_VERSION
 ARG JANUS_COMMIT
 
@@ -45,9 +45,13 @@ RUN set -eux; \
 
 # Runtime libraries come from Alpine; the Janus executable and plugins are
 # compiled from the verified upstream tag. Distribution Janus is not installed.
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+# Packages already in the pinned base (busybox, OpenSSL) are upgraded so fixes
+# published by Alpine between point releases reach the image on every rebuild.
+# CI and publish builds exclude this stage from layer cache (no-cache-filters).
+FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS runtime
 COPY --from=builder /tmp/janus-runtime-deps /tmp/janus-runtime-deps
 RUN set -eux; \
+    apk upgrade --no-cache; \
     apk add --no-cache ca-certificates $(cat /tmp/janus-runtime-deps); \
     addgroup -S janus; \
     adduser -S -D -G janus -h /nonexistent janus; \

@@ -11,6 +11,19 @@ setup() {
   [ "$count" -eq 2 ]
 }
 
+@test "runtime stage upgrades base packages before adding runtime deps" {
+  runtime=$(awk '/^FROM .* AS runtime$/{s=1} s && !/^[[:space:]]*#/' "$PROJECT_ROOT/Dockerfile")
+  upgrade=$(grep -n 'apk upgrade --no-cache;' <<<"$runtime" | head -1 | cut -d: -f1)
+  add=$(grep -n 'apk add --no-cache ca-certificates' <<<"$runtime" | head -1 | cut -d: -f1)
+  [ -n "$upgrade" ] && [ -n "$add" ]
+  [ "$upgrade" -lt "$add" ]
+}
+
+@test "runtime stage is rebuilt without layer cache so Alpine fixes are applied" {
+  grep -Fxq '          no-cache-filters: runtime' "$PROJECT_ROOT/.github/workflows/image-ci.yml"
+  grep -Fxq '          no-cache-filters: runtime' "$PROJECT_ROOT/.github/workflows/image-publish.yml"
+}
+
 @test "upstream Janus version and immutable Git commit are declared together" {
   grep -Eq '^ARG JANUS_VERSION=[0-9]+\.[0-9]+\.[0-9]+$' "$PROJECT_ROOT/Dockerfile"
   grep -Eq '^ARG JANUS_COMMIT=[a-f0-9]{40}$' "$PROJECT_ROOT/Dockerfile"
