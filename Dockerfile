@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Compile unmodified Meetecho Janus from a tagged and commit-verified upstream revision.
 # renovate: datasource=github-tags depName=meetecho/janus-gateway
-ARG JANUS_VERSION=1.4.3
-ARG JANUS_COMMIT=1f0b75cac1c9ad819ee4c2a905a2c65b00b82cde
+ARG JANUS_VERSION=1.4.7
+ARG JANUS_COMMIT=48798c2b77e148ae5de7cbc1f7b3aa7506954890
 
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS builder
 ARG JANUS_VERSION
